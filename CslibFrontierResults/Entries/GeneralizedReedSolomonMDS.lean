@@ -62,3 +62,23 @@ register_result "grs-dual-is-grs" where
     is included (the dual is zero). Roth's GRS code is the parity-check code (5.1); the \
     accompanying theorem converts it to evaluation form. Roth works over GF(q); any \
     field is allowed here."
+
+register_result "primitive-grs-dual-multipliers" where
+  title := "The dual of a primitive GRS code has parity-check multipliers αᵢ / vᵢ"
+  topic := "coding theory"
+  sources := [
+    { paper := Roth2006, theorem := "Example 5.1", locator := "Ch. 5, §5.1.1, p. 150" }
+  ]
+  theorems := [Cslib.Code.orthogonal_grsParityCheck_primitive]
+  review := .agentReviewed
+  reviewNote := "Independent non-author Codex source check at 927fa353c9, with a delta check \
+    at afdebfb471, against Roth 2006, pp. 148–150. The six-point record covers the parity-check \
+    convention, the multiplier formula, and the extra boundary case. No human review \
+    was performed. \
+    https://github.com/cslib-community/cslib-frontier/pull/22982#issuecomment-8102092705"
+  scope := "For a code using all nonzero elements of a finite field as distinct locators \
+    αᵢ and nonzero parity-check multipliers vᵢ, the dual is the primitive GRS code with \
+    parity-check multipliers αᵢ / vᵢ. Its parity-check matrix has k rows, where the original \
+    matrix has N − k rows. Roth states duality for k < N. For k ≥ N, the original has no \
+    checks and both descriptions of its dual are zero. In the normalized case vᵢ = 1, this \
+    gives the narrow-sense dual."
