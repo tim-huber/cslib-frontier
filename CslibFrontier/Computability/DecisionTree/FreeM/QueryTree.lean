@@ -29,6 +29,8 @@ type-indexed depth budgets `q`.
 
 ## Main results
 
+* `Cslib.QueryTree.toOracleComp_weaken`: weakening the query budget preserves the underlying
+  oracle program.
 * `Cslib.QueryTree.eval_toOracleComp`: folding `toOracleComp` against an oracle `x` agrees with
   `QueryTree.eval`.
 * `Cslib.QueryTree.isQueryBounded_toOracleComp`: translating a depth-`q` tree yields a
@@ -59,6 +61,17 @@ def toOracleComp {P : Type u} {B : Type v} {α : Type w} :
     (query i next).toOracleComp =
       PFunctor.FreeM.bind (OracleComp.query i) fun b => (next b).toOracleComp := rfl
 
+/-- Weakening the query budget of a query tree does not change its underlying oracle program. -/
+@[simp] theorem toOracleComp_weaken {P : Type u} {B : Type v} {α : Type w} {q₁ q₂ : ℕ}
+    (t : QueryTree P B α q₁) (h : q₁ ≤ q₂) :
+    (t.weaken h).toOracleComp = t.toOracleComp := by
+  induction t generalizing q₂ with
+  | ret _ => simp only [weaken, toOracleComp]
+  | query i next ih =>
+    cases q₂ with
+    | zero => exact absurd h (Nat.not_succ_le_zero _)
+    | succ q₂ => exact congrArg (PFunctor.FreeM.liftBind i) (funext fun b => ih b _)
+
 /-- Reconstruct a `q`-bounded query tree from a `q`-query-bounded oracle program. -/
 def ofOracleComp {P : Type u} {B α : Type v} :
     {q : ℕ} → (p : OracleComp (fun _ : P => B) α) → p.IsQueryBounded q → QueryTree P B α q
@@ -73,7 +86,7 @@ def ofOracleComp {P : Type u} {B α : Type v} :
     ofOracleComp (pure a) hq = .ret a := by
   cases q <;> rfl
 
-@[simp] theorem ofOracleComp_liftBind {P : Type u} {B α : Type v} {q : ℕ} (i : P)
+@[simp] theorem ofOracleComp_lift_bind {P : Type u} {B α : Type v} {q : ℕ} (i : P)
     (cont : B → OracleComp (fun _ : P => B) α)
     (hq : OracleComp.IsQueryBounded
       (Bind.bind (α := B) (PFunctor.FreeM.lift (P := ⟨P, fun _ => B⟩) i) cont) (q + 1)) :
